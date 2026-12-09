@@ -1,3 +1,4 @@
+
 sequenceDiagram
     participant browser
     participant server
@@ -8,49 +9,42 @@ sequenceDiagram
     deactivate server
 
     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.css
-    activate server
     server-->>browser: the css file
-    deactivate server
 
     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.js
-    activate server
     server-->>browser: the JavaScript file
-    deactivate server
 
-    Note right of browser: The browser starts executing the JavaScript code that fetches the JSON from the server
+    Note right of browser: Browser executes JavaScript and fetches JSON
 
     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
+    server-->>browser: JSON containing all notes
+
+    Note right of browser: Browser renders the notes
+
+    Note right of browser: User writes a new note and clicks Save
+
+    browser->>server: POST /exampleapp/new_note (payload: note=thisisanewnote)
     activate server
-    server-->>browser: [{ "content": "HTML is easy", "date": "2023-1-1" }, ... ]
+    Note right of server: Server saves the new note
+    server-->>browser: HTTP 302 Redirect to /exampleapp/notes
     deactivate server
 
-    Note right of browser: The browser executes the callback function that renders the notes
+    Note right of browser: Browser follows the redirect
 
-    Note right of browser: User writes a new note and clicks "save"
-
-    browser->>server: POST 302 https://studies.cs.helsinki.fi/exampleapp/new_note
-    note right of browser: server receives the new note (payload note=thisisanewnote)
-
-    server->>browser: refresh the page
-
-     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/notes
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/notes
     activate server
     server-->>browser: HTML document
     deactivate server
 
     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.css
-    activate server
     server-->>browser: the css file
-    deactivate server
 
     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.js
-    activate server
     server-->>browser: the JavaScript file
-    deactivate server
 
-      browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
     activate server
-    server-->>browser: [{ "content": "HTML is easy", "date": "2023-1-1" }, ... ]
+    server-->>browser: JSON containing all notes including the new note
     deactivate server
 
-    
+    Note right of browser: Browser renders the updated notes list
